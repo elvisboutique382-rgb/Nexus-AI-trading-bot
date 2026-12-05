@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEXUS AI Terminal</title><style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#131f33;--line:#263750;--muted:#9aabc2;--blue:#69a9ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#eef4ff;font:15px system-ui,Arial}
+header{padding:20px 5%;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+main{width:min(1100px,92%);margin:30px auto}.brand{font-weight:800;font-size:21px}.brand span{color:var(--blue)}
+.badge{border:1px solid #806a34;color:#ffd77a;border-radius:20px;padding:6px 10px;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:18px}
+.metric{font-size:25px;font-weight:800;margin-top:8px}.muted{color:var(--muted)}h1{font-size:clamp(28px,5vw,44px);margin:0 0 8px}
+h2{font-size:19px}button{background:var(--blue);color:#071323;border:0;border-radius:9px;padding:11px 15px;font-weight:800;cursor:pointer}
+button.danger{background:#ef7777}.section{margin-top:25px}#result{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;color:#c9d9ef}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+</style></head><body><header><div class="brand">NEXUS <span>AI</span></div><div class="badge">PAPER MODE · LIVE EXECUTION OFF</div></header>
+<main><h1>Trading intelligence, unified.</h1><p class="muted">Multi-market scanner, AI research council, strategy lab and paper execution.</p>
+<div class="grid section"><div class="card"><div class="muted">Execution mode</div><div class="metric">Paper</div><small class="muted">No live orders are sent</small></div>
+<div class="card"><div class="muted">AI council</div><div class="metric">7 agents</div><small class="muted">Specialist research council</small></div>
+<div class="card"><div class="muted">Markets</div><div class="metric">Stocks · FX · Crypto</div><small class="muted">Unified market data contracts</small></div></div>
+<div class="grid section"><div class="card"><h2>AI scanner</h2><p class="muted">Run a sample-data scan.</p><button onclick="runScan()">Run sample scan</button></div>
+<div class="card"><h2>Emergency stop</h2><p class="muted">Blocks paper orders.</p><div class="actions"><button class="danger" onclick="act('/api/v1/kill-switch/engage?reason=Dashboard%20stop','POST')">Engage</button><button onclick="act('/api/v1/kill-switch/reset','POST')">Reset</button></div></div>
+<div class="card"><h2>System health</h2><button onclick="act('/api/v2/full-edition/overview')">Full edition status</button></div><div class="card"><h2>Opportunity radar</h2><p class="muted">Ranks market snapshots ingested into this development instance.</p><button onclick="act('/api/v2/opportunities/radar')">Run radar</button></div><div class="card"><h2>AI providers</h2><button onclick="act('/api/v2/ai/providers')">Check providers</button></div></div>
+<div class="card section"><h2>Output</h2><pre id="result">Ready. NEXUS AI Full Edition v2.0 · API documentation: /docs</pre></div></main>
+<script>
+async function act(url,method='GET'){let r=await fetch(url,{method});document.getElementById('result').textContent=JSON.stringify(await r.json(),null,2)}
+async function runScan(){let bars=[],p=100;for(let i=0;i<80;i++){let o=p;p+=Math.sin(i/5)*.25+(i%7===0?.4:-.08);bars.push({timestamp:new Date(Date.now()-(79-i)*3600000).toISOString(),open:o,high:Math.max(o,p)+.3,low:Math.min(o,p)-.3,close:p,volume:1000+(i%9)*80})}
+let r=await fetch('/api/v1/scan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({symbol:'DEMO',asset_class:'crypto',timeframe:'1h',bars})});document.getElementById('result').textContent=JSON.stringify(await r.json(),null,2)}
+</script></body></html>
